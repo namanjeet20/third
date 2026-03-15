@@ -1,0 +1,442 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Our 6 Days Together ❤️</title>
+
+<style>
+
+body{
+margin:0;
+font-family:Segoe UI;
+background:black;
+color:white;
+text-align:center;
+overflow-x:hidden;
+}
+
+/* STAR BACKGROUND */
+
+canvas#stars{
+position:fixed;
+top:0;
+left:0;
+z-index:-1;
+}
+
+/* HEADER */
+
+header{
+font-size:28px;
+padding:20px;
+color:#ff77aa;
+}
+
+/* DAY GRID */
+
+.dayGrid{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:15px;
+max-width:400px;
+margin:auto;
+padding:20px;
+}
+
+.dayBtn{
+padding:15px;
+border:none;
+border-radius:20px;
+background:#ff4f8b;
+color:white;
+font-size:16px;
+cursor:pointer;
+box-shadow:0 5px 15px rgba(0,0,0,0.4);
+}
+
+.dayBtn:disabled{
+background:#555;
+}
+
+/* PAGE */
+
+.page{
+display:none;
+padding:25px;
+}
+
+.active{
+display:block;
+}
+
+/* LOVE METER */
+
+.loveBar{
+width:80%;
+margin:auto;
+background:#333;
+border-radius:20px;
+overflow:hidden;
+}
+
+.loveFill{
+height:25px;
+width:0%;
+background:#ff4f8b;
+}
+
+/* POLAROID WALL */
+
+.wall{
+display:flex;
+flex-wrap:wrap;
+justify-content:center;
+gap:20px;
+margin-top:20px;
+}
+
+.polaroid{
+background:white;
+padding:10px;
+width:140px;
+box-shadow:0 10px 20px rgba(0,0,0,0.6);
+transform:rotate(-4deg);
+cursor:pointer;
+}
+
+.polaroid img{
+width:100%;
+}
+
+/* 3D GALLERY */
+
+.gallery3d{
+margin-top:40px;
+perspective:800px;
+}
+
+.carousel{
+width:200px;
+height:200px;
+margin:auto;
+position:relative;
+transform-style:preserve-3d;
+animation:spin 15s infinite linear;
+}
+
+.carousel img{
+position:absolute;
+width:180px;
+height:180px;
+left:10px;
+top:10px;
+border-radius:15px;
+}
+
+.carousel img:nth-child(1){transform:rotateY(0deg) translateZ(250px);}
+.carousel img:nth-child(2){transform:rotateY(90deg) translateZ(250px);}
+.carousel img:nth-child(3){transform:rotateY(180deg) translateZ(250px);}
+.carousel img:nth-child(4){transform:rotateY(270deg) translateZ(250px);}
+
+@keyframes spin{
+from{transform:rotateY(0deg);}
+to{transform:rotateY(360deg);}
+}
+
+/* MUSIC PLAYER */
+
+.music{
+position:fixed;
+bottom:15px;
+right:15px;
+background:#ff4f8b;
+padding:12px 16px;
+border-radius:25px;
+cursor:pointer;
+}
+
+/* FIREWORKS */
+
+#fireworks{
+margin-top:30px;
+}
+
+</style>
+</head>
+
+<body>
+
+<canvas id="stars"></canvas>
+
+<header>❤️ A Surprise From Me ❤️</header>
+
+<div class="dayGrid" id="grid"></div>
+
+<!-- MESSAGE PAGE -->
+
+<div id="messagePage" class="page">
+
+<h2 id="title"></h2>
+
+<p id="message"></p>
+
+<h3>Our Memories</h3>
+
+<div class="wall">
+
+<div class="polaroid" onclick="secret('You are my favorite person ❤️')">
+<img src="photo1.jpg">
+</div>
+
+<div class="polaroid" onclick="secret('This moment means everything')">
+<img src="photo2.jpg">
+</div>
+
+<div class="polaroid" onclick="secret('Your smile is my peace')">
+<img src="photo3.jpg">
+</div>
+
+<div class="polaroid" onclick="secret('I fall for you every day')">
+<img src="photo4.jpg">
+</div>
+
+</div>
+
+<h3>3D Memory Gallery</h3>
+
+<div class="gallery3d">
+
+<div class="carousel">
+
+<img src="photo1.jpg">
+<img src="photo2.jpg">
+<img src="photo3.jpg">
+<img src="photo4.jpg">
+
+</div>
+
+</div>
+
+<br>
+
+<h3>Love Meter</h3>
+
+<div class="loveBar">
+<div class="loveFill" id="loveFill"></div>
+</div>
+
+<br>
+
+<button onclick="checkLove()">Check Love 💖</button>
+
+<br><br>
+
+<button onclick="home()">Back</button>
+
+</div>
+
+<!-- FINAL PAGE -->
+
+<div id="finalPage" class="page">
+
+<h1>❤️ Final Surprise ❤️</h1>
+
+<p>
+
+Even though we were far apart this week,  
+my heart never left you.
+
+Every single day reminded me  
+how lucky I am to have you.
+
+I can't wait to hold you again.
+
+</p>
+
+<canvas id="fireworks" width="500" height="300"></canvas>
+
+</div>
+
+<!-- MUSIC -->
+
+<div class="music" onclick="toggleMusic()">🎵</div>
+
+<audio id="song" loop>
+<source src="your-song.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+
+/* DAY DATA */
+
+const days=[
+"Monday – I Miss You",
+"Tuesday – Our Memories",
+"Wednesday – Motivation",
+"Thursday – Smile Day",
+"Friday – Love Letter",
+"Saturday – Reunion"
+]
+
+const texts=[
+"Today is the first day away from you and I miss you already.",
+"Every memory with you is a treasure.",
+"You are strong and amazing.",
+"If you're not smiling, you should be.",
+"You make my world brighter.",
+"Every day brought us closer to meeting again."
+]
+
+/* DAY UNLOCK SYSTEM */
+
+const start=new Date("2026-03-16")
+
+const today=Math.floor((new Date()-start)/(1000*60*60*24))
+
+days.forEach((d,i)=>{
+
+let b=document.createElement("button")
+
+b.className="dayBtn"
+
+b.innerText=d.split(" ")[0]
+
+if(i<=today){
+
+b.onclick=()=>openDay(i)
+
+}else{
+
+b.disabled=true
+
+}
+
+grid.appendChild(b)
+
+})
+
+function openDay(i){
+
+if(i==5){
+
+finalPage.classList.add("active")
+
+return
+
+}
+
+title.innerText=days[i]
+
+message.innerText=texts[i]
+
+messagePage.classList.add("active")
+
+}
+
+/* LOVE METER */
+
+function checkLove(){
+
+let val=Math.floor(Math.random()*20)+80
+
+loveFill.style.width=val+"%"
+
+}
+
+/* SECRET MESSAGE */
+
+function secret(m){
+
+alert(m)
+
+}
+
+function home(){
+
+document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"))
+
+}
+
+/* MUSIC */
+
+function toggleMusic(){
+
+let s=document.getElementById("song")
+
+if(s.paused)s.play()
+else s.pause()
+
+}
+
+/* STAR BACKGROUND */
+
+const canvas=document.getElementById("stars")
+
+const ctx=canvas.getContext("2d")
+
+canvas.width=window.innerWidth
+canvas.height=window.innerHeight
+
+let stars=[]
+
+for(let i=0;i<200;i++){
+
+stars.push({
+x:Math.random()*canvas.width,
+y:Math.random()*canvas.height,
+r:Math.random()*2
+})
+
+}
+
+function drawStars(){
+
+ctx.clearRect(0,0,canvas.width,canvas.height)
+
+ctx.fillStyle="white"
+
+stars.forEach(s=>{
+ctx.beginPath()
+ctx.arc(s.x,s.y,s.r,0,Math.PI*2)
+ctx.fill()
+})
+
+requestAnimationFrame(drawStars)
+
+}
+
+drawStars()
+
+/* FIREWORKS */
+
+const fw=document.getElementById("fireworks")
+
+const fctx=fw.getContext("2d")
+
+function firework(){
+
+let x=Math.random()*500
+let y=Math.random()*300
+
+for(let i=0;i<30;i++){
+
+fctx.fillStyle="pink"
+
+fctx.beginPath()
+
+fctx.arc(x+Math.random()*40,y+Math.random()*40,3,0,Math.PI*2)
+
+fctx.fill()
+
+}
+
+}
+
+setInterval(firework,500)
+
+</script>
+
+</body>
+</html>
+```
